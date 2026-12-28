@@ -721,6 +721,8 @@ border-radius: 6px !important;
 border-color: var(--dc-green) !important;
 background-color: #101913 !important;
 }
+.dc-slot-preview { height: 170px; width: 100%; background: var(--dc-well); border: 1px solid var(--dc-border); border-radius: 6px; overflow: hidden; margin: 6px 0 8px 0; display: flex; align-items: center; justify-content: center; }
+.dc-slot-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
 /* Bordered slot containers */
 div[data-testid="stVerticalBlockBorderWrapper"] {
 background: var(--dc-surface) !important;
@@ -1475,7 +1477,14 @@ def main() -> None:
                     )
 
                     if chosen is not None:
-                        st.image(Image.open(io.BytesIO(chosen.getvalue())), use_container_width=True)
+                        s_bytes = chosen.getvalue()
+                        s_ext = os.path.splitext(chosen.name)[1].lower().lstrip(".")
+                        s_mime = "jpeg" if s_ext in ("jpg", "jpeg") else s_ext
+                        s_uri = f"data:image/{s_mime};base64,{base64.b64encode(s_bytes).decode('ascii')}"
+                        st.markdown(
+                            f'<div class="dc-slot-preview"><img src="{s_uri}" alt="Slot {sid}" /></div>',
+                            unsafe_allow_html=True,
+                        )
 
                     if res:
                         r = res["predictions"]["ResNet50V2"]
