@@ -484,7 +484,7 @@ def main() -> None:
             sid = slot["id"]
             with cols[idx % 2]:
                 with st.container(border=True):
-                    st.markdown(f"**SLOT #{sid}** — Target: `{slot['default_label']}`")
+                    st.markdown(f"**SLOT #{sid}**")
                     single = st.file_uploader(
                         f"Gambar Slot #{sid}",
                         type=["jpg", "jpeg", "png", "webp"],
