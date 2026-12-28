@@ -1,6 +1,6 @@
 /* ==========================================================================
-   DURIAN VISION AI — Public Testing (6-Image External Validation)
-   Slot wajib: Bawor (2), DuriHitam (1), MusangKing (2), SuperTembaga (1)
+   Durian Checker — Public Testing (4-Image External Validation)
+   Slot: 1 foto per varietas (Bawor, DuriHitam, MusangKing, SuperTembaga)
    ========================================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -14,11 +14,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const INITIAL_SLOTS = [
     { id: 1, defaultLabel: "Bawor", file: null, previewUrl: null, result: null, loading: false, error: null, errorCode: null },
-    { id: 2, defaultLabel: "Bawor", file: null, previewUrl: null, result: null, loading: false, error: null, errorCode: null },
-    { id: 3, defaultLabel: "DuriHitam", file: null, previewUrl: null, result: null, loading: false, error: null, errorCode: null },
-    { id: 4, defaultLabel: "MusangKing", file: null, previewUrl: null, result: null, loading: false, error: null, errorCode: null },
-    { id: 5, defaultLabel: "MusangKing", file: null, previewUrl: null, result: null, loading: false, error: null, errorCode: null },
-    { id: 6, defaultLabel: "SuperTembaga", file: null, previewUrl: null, result: null, loading: false, error: null, errorCode: null },
+    { id: 2, defaultLabel: "DuriHitam", file: null, previewUrl: null, result: null, loading: false, error: null, errorCode: null },
+    { id: 3, defaultLabel: "MusangKing", file: null, previewUrl: null, result: null, loading: false, error: null, errorCode: null },
+    { id: 4, defaultLabel: "SuperTembaga", file: null, previewUrl: null, result: null, loading: false, error: null, errorCode: null },
   ].map((s) => ({ ...s, trueLabel: s.defaultLabel }));
 
   const slotsContainer = document.getElementById("slotsContainer");
@@ -118,7 +116,7 @@ document.addEventListener("DOMContentLoaded", () => {
                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                    <polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
                  </svg>
-                 <span style="font-size:12px;color:var(--text-secondary);">Klik untuk unggah gambar <strong>${UI.escapeHtml(slot.defaultLabel)}</strong></span>`
+                 <span style="font-size:12px;color:var(--text-secondary);">Klik atau tarik gambar ke slot ini</span>`
           }
         </div>
 
@@ -288,7 +286,7 @@ document.addEventListener("DOMContentLoaded", () => {
         scales: {
           y: {
             beginAtZero: true,
-            suggestedMax: 6,
+            suggestedMax: 4,
             ticks: { stepSize: 1, color: "#374151" },
             grid: { color: "#e5e7eb" },
             title: { display: true, text: "Jumlah Gambar", color: "#111827" },
@@ -395,7 +393,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   batchUploadBtn.addEventListener("click", () => batchUploadInput.click());
   batchUploadInput.addEventListener("change", () => {
-    const files = Array.from(batchUploadInput.files || []).slice(0, 6);
+    const files = Array.from(batchUploadInput.files || []).slice(0, 4);
     if (!files.length) return;
     let added = 0;
     files.forEach((file, idx) => {
@@ -472,7 +470,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "laporan_public_testing_6_gambar.csv";
+    a.download = "laporan_public_testing_4_gambar.csv";
     a.click();
     URL.revokeObjectURL(url);
   });
