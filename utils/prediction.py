@@ -79,6 +79,74 @@ def _get_tf_preprocess_callable(model_name: str):
 
     return preprocess_input
 
+
+_RANDOM_AUGMENT_CLASSES = {
+    "RandomFlip",
+    "RandomRotation",
+    "RandomZoom",
+    "RandomTranslation",
+    "RandomContrast",
+    "RandomBrightness",
+    "RandomCrop",
+    "GaussianNoise",
+}
+
+
+def _build_deterministic_inference_model(model: Any, tf: Any) -> Tuple[Any, bool]:
+    """Build an inference-only Functional model bypassing Random* augmentation layers.
+
+    Kedua file .keras hasil Colab menyimpan kwargs {'training': True} secara hardcoded
+    pada layer RandomFlip / RandomRotation / RandomZoom sehingga prediksi menjadi acak
+    di setiap pemanggilan meski gambar input sama persis.
+
+    Returns:
+        (inference_model, bypassed_augmentation)
+    """
+    try:
+        layers = list(model.layers)
+        if not layers:
+            return model, False
+
+        has_random_aug = any(
+            layer.__class__.__name__ in _RANDOM_AUGMENT_CLASSES for layer in layers
+        )
+        if not has_random_aug:
+            return model, False
+
+        # Rekonstruksi jalur linear tanpa layer augmentasi & paksa training=False
+        input_shape = model.input_shape
+        if isinstance(input_shape, list):
+            input_shape = input_shape[0]
+        new_input = tf.keras.Input(shape=tuple(input_shape[1:]), name="inference_input")
+        x = new_input
+        skipped = []
+        for layer in layers:
+            cls_name = layer.__class__.__name__
+            if cls_name == "InputLayer":
+                continue
+            if cls_name in _RANDOM_AUGMENT_CLASSES:
+                skipped.append(layer.name)
+                continue
+            try:
+                x = layer(x, training=False)
+            except TypeError:
+                x = layer(x)
+
+        det_model = tf.keras.Model(inputs=new_input, outputs=x, name=f"{model.name}_inference")
+        logger.info(
+            "Built deterministic inference model for %s (bypassed: %s)",
+            model.name,
+            ", ".join(skipped),
+        )
+        return det_model, True
+    except Exception as exc:
+        logger.warning(
+            "Could not rebuild deterministic graph for %s (%s); falling back to original model.",
+            getattr(model, "name", "unknown"),
+            exc,
+        )
+        return model, False
+
 CLOSED_SET_WARNING = (
     "Model hanya dilatih untuk empat kelas varietas durian (Bawor, DuriHitam, "
     "MusangKing, SuperTembaga). Gambar di luar keempat varietas tersebut atau "
@@ -306,19 +374,21 @@ class ModelManager:
 
                     # compile=False mempercepat loading untuk inferensi & menghindari isu custom loss.
                     # safe_mode=False diperlukan di Keras 3 bila model menyimpan Lambda(preprocess_input).
+                    raw_model = None
                     try:
-                        model = tf.keras.models.load_model(
+                        raw_model = tf.keras.models.load_model(
                             info["path"],
                             compile=False,
                             custom_objects=custom_objects or None,
                             safe_mode=False,
                         )
                     except TypeError:
-                        model = tf.keras.models.load_model(
+                        raw_model = tf.keras.models.load_model(
                             info["path"],
                             compile=False,
                             custom_objects=custom_objects or None,
                         )
+                    model, bypassed_aug = _build_deterministic_inference_model(raw_model, tf)
                     elapsed = round(time.perf_counter() - t0, 2)
 
                     output_shape = model.output_shape
@@ -345,13 +415,15 @@ class ModelManager:
                     info["input_shape"] = str(model.input_shape)
                     info["load_time_seconds"] = elapsed
                     info["internal_preprocess"] = has_internal_pp
+                    info["deterministic_inference"] = bypassed_aug
                     if has_internal_pp:
                         info["preprocess"] = f"{spec['preprocess_name']} (internal Lambda)"
                     logger.info(
-                        "Loaded model %s in %.2fs (internal_preprocess=%s)",
+                        "Loaded model %s in %.2fs (internal_preprocess=%s, bypassed_aug=%s)",
                         name,
                         elapsed,
                         has_internal_pp,
+                        bypassed_aug,
                     )
                 except Exception as exc:
                     info["loaded"] = False
@@ -407,7 +479,8 @@ class ModelManager:
                     preprocess_used = spec["preprocess_name"]
 
                 t0 = time.perf_counter()
-                preds = model.predict(model_input, verbose=0)
+                preds_tensor = model(model_input, training=False)
+                preds = preds_tensor.numpy() if hasattr(preds_tensor, "numpy") else np.asarray(preds_tensor)
                 latency_ms = round((time.perf_counter() - t0) * 1000, 1)
 
                 probs = _ensure_probabilities(preds[0])
