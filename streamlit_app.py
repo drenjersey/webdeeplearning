@@ -46,11 +46,9 @@ RESEARCH_TITLE = (
 
 PUBLIC_TEST_SLOTS: List[Dict[str, Any]] = [
     {"id": 1, "default_label": "Bawor"},
-    {"id": 2, "default_label": "Bawor"},
-    {"id": 3, "default_label": "DuriHitam"},
-    {"id": 4, "default_label": "MusangKing"},
-    {"id": 5, "default_label": "MusangKing"},
-    {"id": 6, "default_label": "SuperTembaga"},
+    {"id": 2, "default_label": "DuriHitam"},
+    {"id": 3, "default_label": "MusangKing"},
+    {"id": 4, "default_label": "SuperTembaga"},
 ]
 
 
@@ -217,7 +215,7 @@ def plot_probability_bars(title: str, breakdown: List[Dict[str, Any]], top_label
 
 
 def plot_public_test_bars(r_correct: int, r_wrong: int, m_correct: int, m_wrong: int):
-    """Create a white Matplotlib/Colab-style bar chart for the 6-image external test."""
+    """Create a white Matplotlib/Colab-style bar chart for the 4-image external test."""
     fig, ax = plt.subplots(figsize=(5.6, 3.0), facecolor="#ffffff")
     ax.set_facecolor("#ffffff")
     models = ["ResNet50V2", "MobileNetV2"]
@@ -230,8 +228,8 @@ def plot_public_test_bars(r_correct: int, r_wrong: int, m_correct: int, m_wrong:
     ax.set_xticks(x)
     ax.set_xticklabels(models, color="#111827", fontsize=9.5)
     ax.set_ylabel("Jumlah Gambar", color="#111827", fontsize=9)
-    ax.set_ylim(0, max(6, r_correct, r_wrong, m_correct, m_wrong) + 0.5)
-    ax.set_title("Hasil Uji 6 Gambar Eksternal (Benar vs Salah)", fontsize=10, fontweight="bold", color="#111827", pad=8)
+    ax.set_ylim(0, max(4, r_correct, r_wrong, m_correct, m_wrong) + 0.5)
+    ax.set_title("Hasil Uji 4 Gambar Eksternal (Benar vs Salah)", fontsize=10, fontweight="bold", color="#111827", pad=8)
     ax.grid(axis="y", color="#e5e7eb", linewidth=0.8)
     ax.set_axisbelow(True)
     ax.legend(loc="upper right", fontsize=8.5)
@@ -262,7 +260,7 @@ def main() -> None:
 
         page = st.radio(
             "Menu",
-            ["Beranda", "Klasifikasi", "Uji 6 Gambar", "Sampling & Hasil Colab"],
+            ["Beranda", "Klasifikasi", "Uji 4 Gambar", "Sampling & Hasil Colab"],
             label_visibility="collapsed",
         )
 
@@ -301,7 +299,7 @@ def main() -> None:
                 f'<div class="dc-research"><strong>Judul Penelitian:</strong> {RESEARCH_TITLE}.</div>',
                 unsafe_allow_html=True,
             )
-            st.write("Gunakan menu di sebelah kiri untuk membuka **Klasifikasi**, **Uji 6 Gambar**, atau **Sampling & Hasil Colab**.")
+            st.write("Gunakan menu di sebelah kiri untuk membuka **Klasifikasi**, **Uji 4 Gambar**, atau **Sampling & Hasil Colab**.")
         with col_right:
             if os.path.isfile(HERO_IMAGE_PATH):
                 st.image(HERO_IMAGE_PATH, caption="Citra daun durian", use_container_width=True)
@@ -452,16 +450,16 @@ def main() -> None:
         st.info(CLOSED_SET_WARNING)
 
     # ------------------------------------------------------------------
-    # PAGE 3: UJI 6 GAMBAR EKSTERNAL
+    # PAGE 3: UJI 4 GAMBAR EKSTERNAL
     # ------------------------------------------------------------------
-    elif page == "Uji 6 Gambar":
-        st.title("Uji Publik — 6 Gambar Eksternal")
+    elif page == "Uji 4 Gambar":
+        st.title("Uji Publik — 4 Gambar Eksternal")
         st.write(
-            "Slot pengujian untuk 6 foto daun durian baru dari luar dataset: "
-            "**Bawor (2)**, **DuriHitam (1)**, **MusangKing (2)**, dan **SuperTembaga (1)**."
+            "Slot pengujian untuk 4 foto daun durian baru dari luar dataset (1 foto per varietas): "
+            "**Bawor**, **DuriHitam**, **MusangKing**, dan **SuperTembaga**."
         )
         st.warning(
-            "Persentase keberhasilan pada halaman ini adalah **hasil uji coba eksternal terbatas (6 gambar)**, "
+            "Persentase keberhasilan pada halaman ini adalah **hasil uji coba eksternal terbatas (4 gambar)**, "
             "bukan akurasi testing resmi penelitian dataset."
         )
 
@@ -472,7 +470,7 @@ def main() -> None:
 
         # Upload batch opsional
         batch_files = st.file_uploader(
-            "Upload hingga 6 gambar sekaligus (opsional)",
+            "Upload hingga 4 gambar sekaligus (opsional)",
             type=["jpg", "jpeg", "png", "webp"],
             accept_multiple_files=True,
             key="pt_batch",
@@ -481,10 +479,10 @@ def main() -> None:
         slot_files: Dict[int, Any] = {}
         slot_labels: Dict[int, str] = {}
 
-        cols = st.columns(3, gap="medium")
+        cols = st.columns(2, gap="medium")
         for idx, slot in enumerate(PUBLIC_TEST_SLOTS):
             sid = slot["id"]
-            with cols[idx % 3]:
+            with cols[idx % 2]:
                 with st.container(border=True):
                     st.markdown(f"**SLOT #{sid}** — Target: `{slot['default_label']}`")
                     single = st.file_uploader(
@@ -608,7 +606,7 @@ def main() -> None:
                 st.download_button(
                     "Export Laporan CSV",
                     data=csv_bytes,
-                    file_name="laporan_public_testing_6_gambar.csv",
+                    file_name="laporan_public_testing_4_gambar.csv",
                     mime="text/csv",
                 )
 
