@@ -1,0 +1,56 @@
+{
+  "status": "imported",
+  "source": "UAS_Perbandingan_ResNet50V2_MobileNetV2_Durian_(1).ipynb (MyDrive/testingdeeplearning/archive (7))",
+  "split_ratio": {
+    "training": 70,
+    "validation": 15,
+    "testing": 15
+  },
+  "notes": "Jumlah citra aktual dari output Cell 8 dan Cell 10 Google Colab. Total 1.530 citra (Training 1.071 / 70.00%, Validation 229 / 14.97%, Testing 230 / 15.03%).",
+  "varieties": [
+    {
+      "name": "Bawor",
+      "display_name": "Bawor",
+      "code": "BW",
+      "origin_note": "Varietas unggulan asal Banyumas, Jawa Tengah",
+      "description": "Kelas varietas durian Bawor dalam dataset penelitian (400 citra).",
+      "train": 280,
+      "validation": 60,
+      "test": 60,
+      "total": 400
+    },
+    {
+      "name": "DuriHitam",
+      "display_name": "DuriHitam (Ochee / Black Thorn)",
+      "code": "DH",
+      "origin_note": "Varietas populer asal Malaysia yang juga banyak dibudidayakan di Indonesia",
+      "description": "Kelas varietas durian DuriHitam dalam dataset penelitian (330 citra).",
+      "train": 231,
+      "validation": 49,
+      "test": 50,
+      "total": 330
+    },
+    {
+      "name": "MusangKing",
+      "display_name": "MusangKing (Mao Shan Wang)",
+      "code": "MK",
+      "origin_note": "Varietas premium asal Kelantan, Malaysia",
+      "description": "Kelas varietas durian MusangKing dalam dataset penelitian (400 citra).",
+      "train": 280,
+      "validation": 60,
+      "test": 60,
+      "total": 400
+    },
+    {
+      "name": "SuperTembaga",
+      "display_name": "SuperTembaga",
+      "code": "ST",
+      "origin_note": "Varietas lokal unggulan asal Bangka Belitung",
+      "description": "Kelas varietas durian SuperTembaga dalam dataset penelitian (400 citra).",
+      "train": 280,
+      "validation": 60,
+      "test": 60,
+      "total": 400
+    }
+  ]
+}

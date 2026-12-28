@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+{% block title %}Sampling &amp; Hasil Colab — Durian Checker{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Sampling Data &amp; Hasil Uji Google Colab</h1>
+    <p>
+      Halaman ringkasan statis berisi total jumlah dataset, pembagian train/validation/test, contoh
+      sampling gambar per kelas, serta grafik evaluasi (kurva accuracy/loss dan confusion matrix)
+      dengan tampilan bergaya output Matplotlib / Google Colab.
+    </p>
+  </div>
+  {% if eval_data.has_any_data or colab_images.resnet50v2_curve or colab_images.mobilenetv2_curve or colab_images.resnet50v2_cm or colab_images.mobilenetv2_cm %}
+  <span class="tag tag-green">Data Tersedia</span>
+  {% else %}
+  <span class="tag tag-warn">Menunggu Data Colab</span>
+  {% endif %}
+</div>
+
+<!-- ====================================================================== -->
+<!-- BAGIAN 1: TOTAL JUMLAH & PEMBAGIAN DATASET                             -->
+<!-- ====================================================================== -->
+<div class="section-head" style="margin-top:0;">
+  <div>
+    <h2>1. Total Jumlah &amp; Pembagian Dataset</h2>
+    <p>
+      Rasio split penelitian:
+      <strong>{{ dataset_data.split_ratio.training }}% Training</strong>,
+      <strong>{{ dataset_data.split_ratio.validation }}% Validation</strong>, dan
+      <strong>{{ dataset_data.split_ratio.testing }}% Testing</strong>
+    </p>
+  </div>
+  <span class="tag {% if model_status.class_verified %}tag-green{% else %}tag-warn{% endif %}">
+    class_indices: {% if model_status.class_verified %}Terverifikasi{% else %}Belum diverifikasi{% endif %}
+  </span>
+</div>
+
+<section class="grid-4 mb-2">
+  <div class="card stat-card">
+    <div class="stat-label">Total Dataset</div>
+    <div class="stat-val {% if dataset_data.totals.grand_total is none %}muted{% else %}text-green{% endif %}">
+      {% if dataset_data.totals.grand_total is not none %}{{ dataset_data.totals.grand_total }} citra{% else %}Belum diisi{% endif %}
+    </div>
+    <div class="stat-sub">4 kelas varietas durian</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">Training ({{ dataset_data.split_ratio.training }}%)</div>
+    <div class="stat-val {% if dataset_data.totals.train is none %}muted{% endif %}">
+      {% if dataset_data.totals.train is not none %}{{ dataset_data.totals.train }}{% else %}Belum diisi{% endif %}
+    </div>
+    <div class="stat-sub">Data latih model</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">Validation ({{ dataset_data.split_ratio.validation }}%)</div>
+    <div class="stat-val {% if dataset_data.totals.validation is none %}muted{% endif %}">
+      {% if dataset_data.totals.validation is not none %}{{ dataset_data.totals.validation }}{% else %}Belum diisi{% endif %}
+    </div>
+    <div class="stat-sub">Pantau overfitting tiap epoch</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">Testing ({{ dataset_data.split_ratio.testing }}%)</div>
+    <div class="stat-val {% if dataset_data.totals.test is none %}muted{% endif %}">
+      {% if dataset_data.totals.test is not none %}{{ dataset_data.totals.test }}{% else %}Belum diisi{% endif %}
+    </div>
+    <div class="stat-sub">Evaluasi akhir model</div>
+  </div>
+</section>
+
+<section class="card mb-3">
+  <div style="font-size:13px;font-weight:600;color:var(--text);">Proporsi Pembagian Dataset</div>
+  <div class="split-bar" role="img" aria-label="Proporsi 70% training, 15% validation, 15% testing">
+    <div class="split-seg train" style="width:{{ dataset_data.split_ratio.training }}%;"></div>
+    <div class="split-seg val" style="width:{{ dataset_data.split_ratio.validation }}%;"></div>
+    <div class="split-seg test" style="width:{{ dataset_data.split_ratio.testing }}%;"></div>
+  </div>
+  <div class="split-legend">
+    <span><i class="swatch" style="background:#1e8e4c;"></i> Training ({{ dataset_data.split_ratio.training }}%)</span>
+    <span><i class="swatch" style="background:#497e67;"></i> Validation ({{ dataset_data.split_ratio.validation }}%)</span>
+    <span><i class="swatch" style="background:#8aa89b;"></i> Testing ({{ dataset_data.split_ratio.testing }}%)</span>
+  </div>
+
+  <div class="table-wrap mt-3">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Indeks</th>
+          <th>Kelas Varietas</th>
+          <th>Training</th>
+          <th>Validation</th>
+          <th>Testing</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in dataset_data.varieties %}
+        <tr>
+          <td class="mono text-green">{{ model_status.class_indices.get(v.name, loop.index0) }}</td>
+          <td><strong>{{ v.name }}</strong>{% if v.display_name and v.display_name != v.name %} <span class="text-muted" style="font-size:12px;">— {{ v.display_name }}</span>{% endif %}</td>
+          <td class="mono">{% if v.train is not none %}{{ v.train }}{% else %}—{% endif %}</td>
+          <td class="mono">{% if v.validation is not none %}{{ v.validation }}{% else %}—{% endif %}</td>
+          <td class="mono">{% if v.test is not none %}{{ v.test }}{% else %}—{% endif %}</td>
+          <td class="mono"><strong>{% if v.total is not none %}{{ v.total }}{% else %}—{% endif %}</strong></td>
+        </tr>
+        {% endfor %}
+        <tr class="total-row">
+          <td colspan="2">Total Keseluruhan</td>
+          <td class="mono">{% if dataset_data.totals.train is not none %}{{ dataset_data.totals.train }}{% else %}—{% endif %}</td>
+          <td class="mono">{% if dataset_data.totals.validation is not none %}{{ dataset_data.totals.validation }}{% else %}—{% endif %}</td>
+          <td class="mono">{% if dataset_data.totals.test is not none %}{{ dataset_data.totals.test }}{% else %}—{% endif %}</td>
+          <td class="mono text-green">{% if dataset_data.totals.grand_total is not none %}{{ dataset_data.totals.grand_total }}{% else %}—{% endif %}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  {% if not dataset_data.has_counts %}
+  <div class="colab-caption mt-2">
+    Isi jumlah gambar aktual dari Colab pada <span class="mono">config/dataset_metadata.json</span> agar angka tabel di atas terisi otomatis.
+  </div>
+  {% endif %}
+</section>
+
+<!-- ====================================================================== -->
+<!-- BAGIAN 2: SAMPLING DATA PER KELAS (OUTPUT GOOGLE COLAB)                -->
+<!-- ====================================================================== -->
+<div class="section-head">
+  <div>
+    <h2>2. Sampling Data Citra Daun</h2>
+    <p>Visualisasi 12 sampel citra langsung dari output Google Colab (Cell 12 notebook)</p>
+  </div>
+</div>
+
+{% if colab_images.dataset_samples %}
+<section class="mb-3">
+  <div class="colab-figure">
+    <div class="colab-figure-title">Sampel Citra Dataset Daun Durian (4 Varietas)</div>
+    <img src="{{ colab_images.dataset_samples }}" alt="12 sampel citra daun durian dari Google Colab" />
+  </div>
+  <div class="colab-caption">Sumber: <span class="mono">{{ colab_images.dataset_samples }}</span> — diambil langsung dari notebook Colab.</div>
+</section>
+{% else %}
+<section class="grid-4">
+  {% for v in dataset_data.varieties %}
+  <article class="card sample-card">
+    <div class="sample-img-wrap">
+      {% if v.sample_image %}
+      <img src="{{ v.sample_image }}" alt="Sampel daun {{ v.name }}" />
+      {% else %}
+      <span class="mono" style="font-size:12px;">{{ v.name }}.jpg</span>
+      <span style="font-size:11px;margin-top:4px;opacity:0.7;">Belum ada gambar sampel</span>
+      {% endif %}
+    </div>
+    <div class="sample-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>{{ v.name }}</strong>
+        <span class="tag">idx {{ model_status.class_indices.get(v.name, loop.index0) }}</span>
+      </div>
+      <div class="sample-counts">
+        <div class="sample-count-cell"><span class="text-muted">Train</span><strong class="mono">{% if v.train is not none %}{{ v.train }}{% else %}—{% endif %}</strong></div>
+        <div class="sample-count-cell"><span class="text-muted">Val</span><strong class="mono">{% if v.validation is not none %}{{ v.validation }}{% else %}—{% endif %}</strong></div>
+        <div class="sample-count-cell"><span class="text-muted">Test</span><strong class="mono">{% if v.test is not none %}{{ v.test }}{% else %}—{% endif %}</strong></div>
+        <div class="sample-count-cell"><span class="text-muted">Total</span><strong class="mono text-green">{% if v.total is not none %}{{ v.total }}{% else %}—{% endif %}</strong></div>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% endif %}
+
+<!-- ====================================================================== -->
+<!-- BAGIAN 3: KURVA ACCURACY & LOSS (GAYA GOOGLE COLAB / MATPLOTLIB)       -->
+<!-- ====================================================================== -->
+<div class="section-head">
+  <div>
+    <h2>3. Kurva Training &amp; Validation (Accuracy &amp; Loss)</h2>
+    <p>Tampilan bergaya plot Matplotlib Google Colab — mendukung gambar PNG langsung atau data CSV/JSON</p>
+  </div>
+</div>
+
+<section class="grid-2">
+  <div>
+    {% if colab_images.resnet50v2_curve %}
+    <div class="colab-figure">
+      <div class="colab-figure-title">ResNet50V2 — Accuracy &amp; Loss Curve</div>
+      <img src="{{ colab_images.resnet50v2_curve }}" alt="Kurva accuracy dan loss ResNet50V2 dari Google Colab" />
+    </div>
+    <div class="colab-caption">Sumber: <span class="mono">{{ colab_images.resnet50v2_curve }}</span></div>
+    {% else %}
+    <div id="resnetCurveWrap"></div>
+    {% endif %}
+  </div>
+
+  <div>
+    {% if colab_images.mobilenetv2_curve %}
+    <div class="colab-figure">
+      <div class="colab-figure-title">MobileNetV2 — Accuracy &amp; Loss Curve</div>
+      <img src="{{ colab_images.mobilenetv2_curve }}" alt="Kurva accuracy dan loss MobileNetV2 dari Google Colab" />
+    </div>
+    <div class="colab-caption">Sumber: <span class="mono">{{ colab_images.mobilenetv2_curve }}</span></div>
+    {% else %}
+    <div id="mobilenetCurveWrap"></div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- BAGIAN 4: CONFUSION MATRIX (GAYA MATPLOTLIB)                           -->
+<!-- ====================================================================== -->
+<div class="section-head">
+  <div>
+    <h2>4. Confusion Matrix</h2>
+    <p>Evaluasi klasifikasi per kelas pada data testing (baris: label asli, kolom: prediksi model)</p>
+  </div>
+</div>
+
+<section class="grid-2">
+  <div>
+    {% if colab_images.resnet50v2_cm %}
+    <div class="colab-figure">
+      <div class="colab-figure-title">Confusion Matrix — ResNet50V2</div>
+      <img src="{{ colab_images.resnet50v2_cm }}" alt="Confusion Matrix ResNet50V2" />
+    </div>
+    <div class="colab-caption">Sumber: <span class="mono">{{ colab_images.resnet50v2_cm }}</span></div>
+    {% else %}
+    <div id="cmResnetWrap"></div>
+    {% endif %}
+  </div>
+
+  <div>
+    {% if colab_images.mobilenetv2_cm %}
+    <div class="colab-figure">
+      <div class="colab-figure-title">Confusion Matrix — MobileNetV2</div>
+      <img src="{{ colab_images.mobilenetv2_cm }}" alt="Confusion Matrix MobileNetV2" />
+    </div>
+    <div class="colab-caption">Sumber: <span class="mono">{{ colab_images.mobilenetv2_cm }}</span></div>
+    {% else %}
+    <div id="cmMobilenetWrap"></div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- BAGIAN 5: RINGKASAN METRIK & GRAFIK BAR ALA COLAB                      -->
+<!-- ====================================================================== -->
+<div class="section-head">
+  <div>
+    <h2>5. Ringkasan Metrik Evaluasi Testing</h2>
+    <p>Hasil akhir pengujian dari Google Colab (bukan angka dummy)</p>
+  </div>
+</div>
+
+<section class="grid-2">
+  <div class="card">
+    <h3 class="card-title mb-2">Tabel Metrik</h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Metrik</th>
+            <th>ResNet50V2</th>
+            <th>MobileNetV2</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for label, key in [("Accuracy", "accuracy"), ("Precision", "precision"), ("Recall", "recall"), ("F1-Score", "f1_score")] %}
+          {% set r = eval_data.models.ResNet50V2[key] %}
+          {% set m = eval_data.models.MobileNetV2[key] %}
+          <tr>
+            <td><strong>{{ label }}</strong></td>
+            <td class="mono">{% if r is not none %}{{ "%.2f"|format(r) }}%{% else %}<span class="not-set-tag">Belum diisi</span>{% endif %}</td>
+            <td class="mono">{% if m is not none %}{{ "%.2f"|format(m) }}%{% else %}<span class="not-set-tag">Belum diisi</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+          <tr>
+            <td><strong>Training Time</strong></td>
+            <td class="mono">{% if eval_data.models.ResNet50V2.training_time_display %}{{ eval_data.models.ResNet50V2.training_time_display }}{% else %}<span class="not-set-tag">Belum diisi</span>{% endif %}</td>
+            <td class="mono">{% if eval_data.models.MobileNetV2.training_time_display %}{{ eval_data.models.MobileNetV2.training_time_display }}{% else %}<span class="not-set-tag">Belum diisi</span>{% endif %}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-3" style="font-size:12.5px;color:var(--text-3);line-height:1.6;">
+      <strong style="color:var(--text-2);">Parameter Training:</strong>
+      {{ research.parameters.method }}, ukuran input {{ research.parameters.image_size }},
+      optimizer {{ research.parameters.optimizer }}, learning rate {{ research.parameters.learning_rate }},
+      split {{ research.parameters.split }}.
+    </div>
+  </div>
+
+  <div>
+    {% if colab_images.comparison_chart %}
+    <div class="colab-figure">
+      <div class="colab-figure-title">Perbandingan Metrik Evaluasi (Google Colab)</div>
+      <img src="{{ colab_images.comparison_chart }}" alt="Grafik perbandingan metrik ResNet50V2 vs MobileNetV2" />
+    </div>
+    <div class="colab-caption">Sumber: <span class="mono">{{ colab_images.comparison_chart }}</span></div>
+    {% else %}
+    <div id="metricsBarWrap"></div>
+    {% endif %}
+  </div>
+</section>
+
+<div class="notice mt-3">
+  <div>
+    <strong>Cara menampilkan hasil asli dari Google Colab:</strong>
+    Taruh file gambar grafik Anda di folder <span class="mono">static/images/colab/</span>
+    (<span class="mono">resnet50v2_curve.png</span>, <span class="mono">mobilenetv2_curve.png</span>,
+    <span class="mono">resnet50v2_cm.png</span>, <span class="mono">mobilenetv2_cm.png</span>,
+    opsional <span class="mono">comparison_chart.png</span>), <em>atau</em> isi angka/CSV di
+    <span class="mono">config/model_metrics.json</span> &amp; <span class="mono">config/evaluation_data/</span>.
+  </div>
+</div>
+
+<script>
+  window.COLAB_EVAL_DATA = {{ eval_data | tojson }};
+  window.COLAB_IMAGES = {{ colab_images | tojson }};
+</script>
+{% endblock %}
+
+{% block scripts_extra %}
+<script src="{{ url_for('static', filename='js/hasil_uji.js') }}" defer></script>
+{% endblock %}

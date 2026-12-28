@@ -1,0 +1,12 @@
+# Streamlit Community Cloud & Local App
+streamlit>=1.38.0
+matplotlib>=3.8.0
+
+# Deep Learning & Data Processing
+tensorflow-cpu>=2.16.0
+numpy>=1.26.0
+Pillow>=10.2.0
+pandas>=2.2.0
+
+# Optional: keeping Flask/Werkzeug if you also run local app.py
+Werkzeug>=3.0.0,<4.0.0

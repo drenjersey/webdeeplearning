@@ -1,0 +1,10 @@
+{
+  "classes": {
+    "Bawor": 0,
+    "DuriHitam": 1,
+    "MusangKing": 2,
+    "SuperTembaga": 3
+  },
+  "verified": true,
+  "note": "Diverifikasi langsung dari output Cell 6 notebook UAS_Perbandingan_ResNet50V2_MobileNetV2_Durian_(1).ipynb."
+}

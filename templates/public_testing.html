@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Uji 6 Gambar — Durian Checker{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Uji Publik — 6 Gambar Eksternal</h1>
+    <p>
+      Slot uji coba untuk 6 foto daun durian baru dari luar dataset:
+      <strong>Bawor (2)</strong>, <strong>DuriHitam (1)</strong>, <strong>MusangKing (2)</strong>, dan
+      <strong>SuperTembaga (1)</strong>.
+    </p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <input type="file" id="batchUploadInput" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="hidden" />
+    <button type="button" class="btn btn-secondary btn-sm" id="batchUploadBtn">Upload Sekaligus</button>
+    <button type="button" class="btn btn-primary btn-sm" id="runAllSlotsBtn" disabled>Uji Semua Slot</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="resetAllSlotsBtn">Reset</button>
+  </div>
+</div>
+
+<div class="notice notice-warn">
+  <div>
+    <strong>Catatan:</strong> Persentase pada halaman ini adalah <em>hasil uji coba eksternal terbatas (6 gambar)</em>,
+    bukan akurasi testing resmi penelitian dataset.
+  </div>
+</div>
+
+<div class="notice notice-err hidden" id="ptErrorBox" role="alert">
+  <div id="ptErrorText"></div>
+</div>
+
+<section class="slots-grid" id="slotsContainer"></section>
+
+<div class="section-head">
+  <div>
+    <h2>Ringkasan Pengujian</h2>
+    <p>Rekap benar/salah berdasarkan label yang dimasukkan operator</p>
+  </div>
+  <button type="button" class="btn btn-secondary btn-sm hidden" id="exportReportBtn">Export CSV</button>
+</div>
+
+<section class="grid-4">
+  <div class="card stat-card">
+    <div class="stat-label">ResNet50V2 Benar / Salah</div>
+    <div class="stat-val">
+      <span class="text-green" id="ptResnetCorrect">0</span> / <span class="text-err" id="ptResnetWrong">0</span>
+    </div>
+    <div class="stat-sub">Dari <span id="ptTestedCountA">0</span> gambar</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">Keberhasilan ResNet50V2</div>
+    <div class="stat-val text-green" id="ptResnetRate">—</div>
+    <div class="stat-sub">Uji eksternal terbatas</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">MobileNetV2 Benar / Salah</div>
+    <div class="stat-val">
+      <span class="text-sage" id="ptMobilenetCorrect">0</span> / <span class="text-err" id="ptMobilenetWrong">0</span>
+    </div>
+    <div class="stat-sub">Dari <span id="ptTestedCountB">0</span> gambar</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">Keberhasilan MobileNetV2</div>
+    <div class="stat-val text-sage" id="ptMobilenetRate">—</div>
+    <div class="stat-sub">Uji eksternal terbatas</div>
+  </div>
+</section>
+
+<section class="grid-2 mt-3">
+  <div class="colab-figure">
+    <div class="colab-figure-title">Hasil Uji 6 Gambar Eksternal (Benar vs Salah)</div>
+    <div class="chart-box">
+      <canvas id="publicTestChart"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="card-title mb-2">Tabel Rekap Slot</h3>
+    <div class="table-wrap">
+      <table class="data-table" id="ptSummaryTable">
+        <thead>
+          <tr>
+            <th>Slot</th>
+            <th>Label Asli</th>
+            <th>ResNet50V2</th>
+            <th>MobileNetV2</th>
+          </tr>
+        </thead>
+        <tbody id="ptSummaryBody">
+          <tr>
+            <td colspan="4" class="text-muted" style="text-align:center;padding:20px;">
+              Belum ada gambar yang diuji.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts_extra %}
+<script src="{{ url_for('static', filename='js/public_testing.js') }}" defer></script>
+{% endblock %}

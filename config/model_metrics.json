@@ -1,0 +1,54 @@
+{
+  "status": "imported",
+  "source": "UAS_Perbandingan_ResNet50V2_MobileNetV2_Durian_(1).ipynb",
+  "notes": "Metrik evaluasi aktual (weighted average) dari output Cell 20, Cell 22, dan Cell 24 Google Colab (15 epoch, batch size 32, Adam lr=0.00005).",
+  "last_updated": "2026-12-28",
+  "models": {
+    "ResNet50V2": {
+      "accuracy": 0.821739,
+      "precision": 0.826934,
+      "recall": 0.821739,
+      "f1_score": 0.823195,
+      "test_loss": 0.526203,
+      "training_time_seconds": 2999.74,
+      "training_time_display": "50m 00s",
+      "confusion_matrix": null,
+      "classification_report": {
+        "Bawor": {"precision": 0.81, "recall": 0.83, "f1_score": 0.82, "support": 60},
+        "DuriHitam": {"precision": 0.72, "recall": 0.76, "f1_score": 0.74, "support": 50},
+        "MusangKing": {"precision": 0.82, "recall": 0.85, "f1_score": 0.84, "support": 60},
+        "SuperTembaga": {"precision": 0.94, "recall": 0.83, "f1_score": 0.88, "support": 60}
+      },
+      "history": {
+        "epochs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+        "train_accuracy": [0.3445, 0.4986, 0.6134, 0.6424, 0.6975, 0.7171, 0.7302, 0.7619, 0.7834, 0.7796, 0.7703, 0.8011, 0.7983, 0.7974, 0.8151],
+        "val_accuracy": [0.4978, 0.5895, 0.6725, 0.6900, 0.6812, 0.7074, 0.7380, 0.7642, 0.7598, 0.7729, 0.8035, 0.7773, 0.7773, 0.7817, 0.7904],
+        "train_loss": [1.5686, 1.1697, 0.9589, 0.8585, 0.7658, 0.7126, 0.6816, 0.6233, 0.6177, 0.5885, 0.5523, 0.5378, 0.5487, 0.5163, 0.5163],
+        "val_loss": [1.1261, 0.9294, 0.8143, 0.7580, 0.7282, 0.6807, 0.6615, 0.6399, 0.6211, 0.6047, 0.5749, 0.5939, 0.5785, 0.5667, 0.5636]
+      }
+    },
+    "MobileNetV2": {
+      "accuracy": 0.734783,
+      "precision": 0.758732,
+      "recall": 0.734783,
+      "f1_score": 0.731158,
+      "test_loss": 0.645469,
+      "training_time_seconds": 858.48,
+      "training_time_display": "14m 18s",
+      "confusion_matrix": null,
+      "classification_report": {
+        "Bawor": {"precision": 0.92, "recall": 0.55, "f1_score": 0.69, "support": 60},
+        "DuriHitam": {"precision": 0.61, "recall": 0.72, "f1_score": 0.66, "support": 50},
+        "MusangKing": {"precision": 0.75, "recall": 0.75, "f1_score": 0.75, "support": 60},
+        "SuperTembaga": {"precision": 0.73, "recall": 0.92, "f1_score": 0.81, "support": 60}
+      },
+      "history": {
+        "epochs": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+        "train_accuracy": [0.2558, 0.4585, 0.5630, 0.6153, 0.6592, 0.6937, 0.6891, 0.7096, 0.7367, 0.7778, 0.7498, 0.7526, 0.7908, 0.7908, 0.7694],
+        "val_accuracy": [0.3930, 0.5197, 0.6070, 0.6507, 0.6594, 0.6550, 0.6812, 0.6812, 0.6943, 0.7162, 0.7249, 0.7249, 0.7249, 0.7293, 0.7380],
+        "train_loss": [1.6289, 1.2486, 1.0632, 0.9553, 0.8823, 0.8106, 0.7763, 0.7248, 0.6751, 0.6303, 0.6420, 0.6195, 0.5826, 0.5653, 0.5940],
+        "val_loss": [1.2841, 1.0883, 0.9748, 0.9112, 0.8744, 0.8378, 0.7737, 0.7674, 0.7426, 0.7080, 0.6907, 0.6993, 0.7057, 0.6803, 0.6714]
+      }
+    }
+  }
+}

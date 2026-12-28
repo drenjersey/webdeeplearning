@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Durian Checker{% endblock %}</title>
+  <meta name="description" content="{{ research.description }}" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="{{ url_for('index') }}" class="brand" aria-label="Durian Checker Beranda">
+        <span class="brand-title">Durian Checker</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Menu utama">
+        <a href="{{ url_for('index') }}" class="nav-link {% if active_page == 'home' %}active{% endif %}">Beranda</a>
+        <a href="{{ url_for('classification') }}" class="nav-link {% if active_page == 'classification' %}active{% endif %}">Klasifikasi</a>
+        <a href="{{ url_for('public_testing') }}" class="nav-link {% if active_page == 'public_testing' %}active{% endif %}">Uji 6 Gambar</a>
+        <a href="{{ url_for('hasil_uji') }}" class="nav-link {% if active_page == 'hasil_uji' %}active{% endif %}">Sampling &amp; Hasil Colab</a>
+      </nav>
+
+      <div class="header-right">
+        {% if model_status.ready %}
+        <span class="status-chip ok" title="ResNet50V2 dan MobileNetV2 siap digunakan">
+          <span class="dot ok"></span>
+          <span class="label-text">Model Siap (2/2)</span>
+        </span>
+        {% else %}
+        <span class="status-chip warn" title="Model .keras belum termuat sepenuhnya">
+          <span class="dot warn"></span>
+          <span class="label-text">Model {{ model_status.loaded_count }}/2</span>
+        </span>
+        {% endif %}
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Buka menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="18" x2="20" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    {% if not model_status.ready %}
+    <div class="notice notice-warn" role="status">
+      <div>
+        <strong>Model belum lengkap ({{ model_status.loaded_count }}/2):</strong>
+        Pastikan <span class="mono">models/ResNet50V2_Durian.keras</span> dan
+        <span class="mono">models/MobileNetV2_Durian.keras</span> tersedia lalu restart Flask.
+        {% if not model_status.tensorflow_available %}
+          <br />{{ model_status.tensorflow_error }}
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-note">
+        <strong>Catatan:</strong> {{ closed_set_warning }}
+      </div>
+      <div>© {{ current_year }} <strong>Durian Checker</strong></div>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    window.DURIAN_CONFIG = {
+      classNames: {{ model_status.class_names | tojson }},
+      classVerified: {{ model_status.class_verified | tojson }},
+      modelsReady: {{ model_status.ready | tojson }},
+      maxFileSizeBytes: 10485760
+    };
+  </script>
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+  {% block scripts_extra %}{% endblock %}
+</body>
+</html>

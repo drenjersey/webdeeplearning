@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Durian Checker — Beranda{% endblock %}
+
+{% block content %}
+<section class="home-hero">
+  <div class="home-hero-body">
+    <div class="mb-2">
+      <span class="tag tag-green">4 Varietas Daun Durian</span>
+    </div>
+    <h1>Durian Checker</h1>
+    <p class="home-hero-desc">
+      Unggah foto daun durian untuk mengecek varietasnya menggunakan dua model klasifikasi gambar
+      (<strong>ResNet50V2</strong> dan <strong>MobileNetV2</strong>) sekaligus melihat hasil pengujian
+      dan sampling data dari Google Colab.
+    </p>
+    <div class="home-research-box">
+      <strong>Penelitian:</strong> {{ research.title_id }}.
+    </div>
+    <div class="home-actions">
+      <a href="{{ url_for('classification') }}" class="btn btn-primary btn-lg">Mulai Klasifikasi</a>
+      <a href="{{ url_for('hasil_uji') }}" class="btn btn-secondary btn-lg">Sampling &amp; Hasil Colab</a>
+    </div>
+  </div>
+  {% if hero_image_url %}
+  <div class="home-hero-img">
+    <img src="{{ hero_image_url }}" alt="Foto daun durian" />
+  </div>
+  {% endif %}
+</section>
+
+<section class="grid-4">
+  <div class="card stat-card">
+    <div class="stat-label">Kelas Varietas</div>
+    <div class="stat-val">{{ model_status.class_names | length }}</div>
+    <div class="stat-sub">{{ model_status.class_names | join(", ") }}</div>
+  </div>
+
+  <div class="card stat-card">
+    <div class="stat-label">Status Model</div>
+    <div class="stat-val {% if not model_status.ready %}muted{% else %}text-green{% endif %}">
+      {{ model_status.loaded_count }}/{{ model_status.total_count }} Siap
+    </div>
+    <div class="stat-sub">ResNet50V2 &amp; MobileNetV2</div>
+  </div>
+
+  <div class="card stat-card">
+    <div class="stat-label">Akurasi ResNet50V2</div>
+    {% if eval_data.models.ResNet50V2.accuracy is not none %}
+    <div class="stat-val text-green">{{ "%.2f"|format(eval_data.models.ResNet50V2.accuracy) }}%</div>
+    <div class="stat-sub">Dari hasil uji Colab</div>
+    {% else %}
+    <div class="stat-val muted">Belum diimpor</div>
+    <div class="stat-sub">Isi di model_metrics.json / CSV</div>
+    {% endif %}
+  </div>
+
+  <div class="card stat-card">
+    <div class="stat-label">Akurasi MobileNetV2</div>
+    {% if eval_data.models.MobileNetV2.accuracy is not none %}
+    <div class="stat-val text-sage">{{ "%.2f"|format(eval_data.models.MobileNetV2.accuracy) }}%</div>
+    <div class="stat-sub">Dari hasil uji Colab</div>
+    {% else %}
+    <div class="stat-val muted">Belum diimpor</div>
+    <div class="stat-sub">Isi di model_metrics.json / CSV</div>
+    {% endif %}
+  </div>
+</section>
+
+<div class="section-head">
+  <div>
+    <h2>Menu Utama</h2>
+    <p>Pilih fitur yang ingin digunakan</p>
+  </div>
+</div>
+
+<section class="grid-3">
+  <a href="{{ url_for('classification') }}" class="card" style="display:block;">
+    <span class="tag tag-green mb-2">Utama</span>
+    <h3 class="card-title">Klasifikasi Gambar</h3>
+    <p class="card-sub mt-1">
+      Upload satu gambar daun durian (JPG, PNG, WEBP) lalu lihat hasil prediksi ResNet50V2 dan MobileNetV2 berdampingan.
+    </p>
+  </a>
+
+  <a href="{{ url_for('public_testing') }}" class="card" style="display:block;">
+    <span class="tag tag-sage mb-2">Demo</span>
+    <h3 class="card-title">Uji 6 Gambar Baru</h3>
+    <p class="card-sub mt-1">
+      Slot pengujian eksternal untuk 6 gambar daun baru (Bawor×2, DuriHitam×1, MusangKing×2, SuperTembaga×1).
+    </p>
+  </a>
+
+  <a href="{{ url_for('hasil_uji') }}" class="card" style="display:block;">
+    <span class="tag mb-2">Dokumentasi</span>
+    <h3 class="card-title">Sampling &amp; Hasil Colab</h3>
+    <p class="card-sub mt-1">
+      Total jumlah dataset, pembagian train/val/test, contoh gambar daun, kurva accuracy &amp; loss, dan confusion matrix dari Colab.
+    </p>
+  </a>
+</section>
+
+<div class="section-head">
+  <div>
+    <h2>Status File Model</h2>
+    <p>Model dimuat sekali saat server dijalankan</p>
+  </div>
+</div>
+
+<section class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Lokasi File</th>
+          <th>Input</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for name, info in model_status.models.items() %}
+        <tr>
+          <td><strong>{{ name }}</strong></td>
+          <td class="mono" style="font-size:12.5px;">models/{{ info.filename }}</td>
+          <td class="mono" style="font-size:12px;">224×224 RGB</td>
+          <td>
+            {% if info.loaded %}
+            <span class="tag tag-green">Siap{% if info.size_mb %} ({{ info.size_mb }} MB){% endif %}</span>
+            {% else %}
+            <span class="tag tag-warn">Belum Termuat</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
