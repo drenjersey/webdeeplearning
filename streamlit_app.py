@@ -11,7 +11,10 @@ import base64
 import html
 import io
 import os
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
+import streamlit.components.v1 as components
+
+LOCAL_TZ = timezone(timedelta(hours=8))
 from typing import Any, Dict, List
 
 import matplotlib.pyplot as plt
@@ -558,8 +561,8 @@ animation: dcScan 1.5s ease-in-out infinite;
 background: var(--dc-surface);
 border: 1px solid var(--dc-border);
 border-radius: 8px;
-padding: 18px 20px;
-margin-bottom: 12px;
+padding: 14px 16px;
+margin-bottom: 10px;
 animation: dcFadeUp 0.35s ease;
 }
 .dc-result-card.resnet { border-top: 3px solid var(--dc-green); }
@@ -578,7 +581,7 @@ margin-bottom: 12px;
 background: var(--dc-well);
 border: 1px solid var(--dc-border);
 border-radius: 6px;
-padding: 15px 16px;
+padding: 12px 14px;
 display: flex;
 justify-content: space-between;
 align-items: center;
@@ -592,20 +595,20 @@ letter-spacing: 0.05em;
 color: var(--dc-text-3);
 }
 .dc-pred-name {
-font-size: 24px;
+font-size: 21px;
 font-weight: 700;
 color: var(--dc-text);
 margin-top: 2px;
 }
 .dc-pred-conf {
 font-family: var(--dc-mono);
-font-size: 26px;
+font-size: 23px;
 font-weight: 700;
 }
 .dc-result-card.resnet .dc-pred-conf { color: var(--dc-green-light); }
 .dc-result-card.mobilenet .dc-pred-conf { color: #b7d0c5; }
 /* Probability breakdown bars */
-.dc-prob-row { margin-bottom: 9px; }
+.dc-prob-row { margin-bottom: 7px; }
 .dc-prob-head {
 display: flex;
 justify-content: space-between;
@@ -613,7 +616,7 @@ font-size: 12.5px;
 margin-bottom: 4px;
 }
 .dc-prob-track {
-height: 8px;
+height: 7px;
 background: var(--dc-well);
 border: 1px solid var(--dc-border);
 border-radius: 3px;
@@ -661,8 +664,8 @@ background: #ffffff;
 color: #1f2937;
 border: 1px solid #cbd5d1;
 border-radius: 4px;
-padding: 14px 16px 12px;
-margin-bottom: 6px;
+padding: 10px 12px 8px;
+margin-bottom: 4px;
 }
 .dc-colab-title {
 font-family: "DejaVu Sans", var(--dc-font);
@@ -780,6 +783,14 @@ def _img_to_data_uri(path: str) -> str | None:
     return f"data:image/{mime};base64,{b64}"
 
 
+def _fig_to_data_uri(fig) -> str:
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", dpi=130, facecolor="#ffffff", bbox_inches="tight")
+    plt.close(fig)
+    b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+    return f"data:image/png;base64,{b64}"
+
+
 def plot_probability_bars(
     title: str,
     breakdown: List[Dict[str, Any]],
@@ -792,7 +803,7 @@ def plot_probability_bars(
     colors = [top_color if lbl == top_label else "#cbd5d1" for lbl in labels]
     edges = [edge_color if lbl == top_label else "#9ca3af" for lbl in labels]
 
-    fig, ax = plt.subplots(figsize=(5.4, 2.5), facecolor="#ffffff")
+    fig, ax = plt.subplots(figsize=(5.2, 2.15), facecolor="#ffffff")
     ax.set_facecolor("#ffffff")
     bars = ax.barh(labels, probs, color=colors, edgecolor=edges, height=0.62)
     ax.set_xlim(0, 112)
@@ -1226,7 +1237,8 @@ def main() -> None:
 
             result = model_manager.predict_both(batch_rgb)
             result["image_info"] = img_meta
-            result["timestamp"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            result["timestamp"] = datetime.now(LOCAL_TZ).strftime("%Y-%m-%d %H:%M:%S WITA")
+            st.session_state["scroll_to_results"] = True
             st.session_state["cls_result"] = result
 
             # Restore clean preview after inference finishes
@@ -1242,6 +1254,7 @@ def main() -> None:
             mobilenet = res["predictions"]["MobileNetV2"]
             cmp = res["comparison"]
 
+            st.markdown('<div id="hasil-prediksi-anchor"></div>', unsafe_allow_html=True)
             st.markdown(
                 f'<div class="dc-section-head" style="display:flex;justify-content:space-between;align-items:center;">'
                 f'<h2>Hasil Prediksi</h2>'
@@ -1252,6 +1265,14 @@ def main() -> None:
 
             c1, c2 = st.columns(2, gap="medium")
             with c1:
+                fig_r = plot_probability_bars(
+                    "Probabilitas Kelas — ResNet50V2",
+                    resnet["probability_breakdown"],
+                    resnet["predicted_class"],
+                    "#1f8f4e",
+                    "#14532d",
+                )
+                chart_r_uri = _fig_to_data_uri(fig_r)
                 st.markdown(
                     f"""
                     <div class="dc-result-card resnet">
@@ -1271,21 +1292,23 @@ def main() -> None:
                         </div>
                       </div>
                       {_render_prob_bars_html(resnet["probability_breakdown"], resnet["predicted_class"], "emerald")}
+                      <div class="dc-colab-frame" style="margin-top:12px;margin-bottom:0;">
+                        <img src="{chart_r_uri}" alt="Grafik probabilitas ResNet50V2" />
+                      </div>
                     </div>
                     """,
                     unsafe_allow_html=True,
                 )
-                fig_r = plot_probability_bars(
-                    "Probabilitas Kelas — ResNet50V2",
-                    resnet["probability_breakdown"],
-                    resnet["predicted_class"],
-                    "#1f8f4e",
-                    "#14532d",
-                )
-                st.pyplot(fig_r, use_container_width=True)
-                plt.close(fig_r)
 
             with c2:
+                fig_m = plot_probability_bars(
+                    "Probabilitas Kelas — MobileNetV2",
+                    mobilenet["probability_breakdown"],
+                    mobilenet["predicted_class"],
+                    "#5d8273",
+                    "#3c544a",
+                )
+                chart_m_uri = _fig_to_data_uri(fig_m)
                 st.markdown(
                     f"""
                     <div class="dc-result-card mobilenet">
@@ -1305,19 +1328,13 @@ def main() -> None:
                         </div>
                       </div>
                       {_render_prob_bars_html(mobilenet["probability_breakdown"], mobilenet["predicted_class"], "sage")}
+                      <div class="dc-colab-frame" style="margin-top:12px;margin-bottom:0;">
+                        <img src="{chart_m_uri}" alt="Grafik probabilitas MobileNetV2" />
+                      </div>
                     </div>
                     """,
                     unsafe_allow_html=True,
                 )
-                fig_m = plot_probability_bars(
-                    "Probabilitas Kelas — MobileNetV2",
-                    mobilenet["probability_breakdown"],
-                    mobilenet["predicted_class"],
-                    "#5d8273",
-                    "#3c544a",
-                )
-                st.pyplot(fig_m, use_container_width=True)
-                plt.close(fig_m)
 
             agree_badge = (
                 '<span class="dc-tag dc-tag-green">Prediksi Sama</span>'
@@ -1363,6 +1380,21 @@ def main() -> None:
                 </div>
                 """,
                 unsafe_allow_html=True,
+            )
+
+        if st.session_state.pop("scroll_to_results", False):
+            components.html(
+                """
+                <script>
+                  setTimeout(function() {
+                    const el = window.parent.document.getElementById("hasil-prediksi-anchor");
+                    if (el) {
+                      el.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }
+                  }, 150);
+                </script>
+                """,
+                height=0,
             )
 
         st.markdown(
@@ -1804,7 +1836,7 @@ def main() -> None:
         f"""
         <div class="dc-footer">
           <div class="dc-footer-note"><strong>Catatan:</strong> {html.escape(CLOSED_SET_WARNING)}</div>
-          <div>© {datetime.now().year} <strong>Durian Checker</strong></div>
+          <div>© {datetime.now(LOCAL_TZ).year} <strong>Durian Checker</strong></div>
         </div>
         """,
         unsafe_allow_html=True,
